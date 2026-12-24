@@ -364,6 +364,17 @@
   </footer>
 
   <script type="module">
+    let toastTimer;
+
+function notifyUser(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 5000);
+}
+
   import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
   const SUPABASE_URL = "https://cbjppeevxkqpkuqsmror.supabase.co";
@@ -383,6 +394,7 @@
   function showStatus(selector, message) {
     $(selector).textContent = message;
   }
+  
 
   async function loadTabs() {
     list.innerHTML = `<p class="empty">Loading tabs…</p>`;
@@ -477,6 +489,12 @@
       "#account-status",
       signedIn ? `Signed in as ${user.email}` : "Log in or create an account to submit tabs."
     );
+    notifyUser(
+  data.session
+    ? "Your account is ready!"
+    : "Account created! Check your email to confirm it, then log in."
+);
+
   }
 
   $("#auth-form").addEventListener("submit", async event => {
