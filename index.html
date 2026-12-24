@@ -5,6 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mandolin Tabs — Find your next tune</title>
   <style>
+    .toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 10;
+  max-width: min(420px, calc(100vw - 40px));
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  box-shadow: 0 8px 24px #0006;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
     .account-panel {
   margin: 18px 0;
   padding: 18px;
@@ -239,6 +262,8 @@
     }
   </style>
 </head>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 <body>
   <header>
     <div class="topbar">
