@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mandolin Tabs — Find your next tune</title>
+  <style>
+    .account-panel {
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.account-panel h2 { margin-bottom: 12px; }
+
+#auth-form, #upload-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#upload-form textarea {
+  flex-basis: 100%;
+  resize: vertical;
+}
+
+.secondary {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+[hidden] { display: none !important; }
+    :root {
+      --bg: #2a1b12;
+      --panel: #382317;
+      --panel-2: #49301f;
+      --text: #f7eadb;
+      --muted: #c9ad91;
+      --green: #f2a34a;
+      --line: #68452d;
+      --amber: #ffc26b;
+}
+
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: #151b16;
+    }
+
+    .topbar, main {
+      width: min(1100px, calc(100% - 32px));
+      margin: auto;
+    }
+
+    .topbar {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .brand span { color: var(--green); }
+
+    nav { display: flex; gap: 20px; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--text); }
+
+    .hero { padding: 54px 0 30px; }
+
+    .eyebrow {
+      color: var(--green);
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 8px 0;
+      font-size: clamp(2rem, 5vw, 3.3rem);
+      line-height: 1.08;
+    }
+
+    .hero p { color: var(--muted); max-width: 560px; }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    input, select {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+      padding: 12px 14px;
+    }
+
+    input { flex: 1; min-width: 0; }
+
+    .button {
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 17px;
+      background: var(--green);
+      color: #14200e;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .button:hover { filter: brightness(1.08); }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0 30px;
+    }
+
+    .filters select { min-width: 150px; }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h2 { margin: 0; font-size: 1.35rem; }
+    .count { color: var(--muted); font-size: .9rem; }
+
+    .tabs { display: grid; gap: 10px; padding-bottom: 50px; }
+
+    .tab-card {
+      width: 100%;
+      text-align: left;
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 17px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 20px;
+    }
+
+    .tab-card:hover { border-color: var(--green); background: var(--panel-2); }
+    .song { font-weight: 750; font-size: 1.05rem; }
+    .artist { color: var(--muted); }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tag {
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: .78rem;
+    }
+
+    .rating { color: var(--amber); white-space: nowrap; }
+    .empty { color: var(--muted); padding: 28px 0; }
+
+    .detail {
+      display: none;
+      margin: 20px 0 50px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      padding: 22px;
+    }
+
+    .detail.active { display: block; }
+    .detail-top { display: flex; justify-content: space-between; gap: 16px; }
+    .detail h2 { font-size: 1.7rem; }
+    .close {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .tab-box {
+      margin: 18px 0;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #111712;
+      padding: 16px;
+    }
+
+    pre {
+      margin: 0;
+      color: var(--green);
+      font: 1rem/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+      white-space: pre;
+    }
+
+    .note { color: var(--muted); font-size: .9rem; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      padding: 22px 16px;
+      text-align: center;
+      font-size: .85rem;
+    }
+
+    @media (max-width: 600px) {
+      nav { gap: 12px; font-size: .9rem; }
+      .search-row { flex-direction: column; }
+      .tab-card { grid-template-columns: 1fr; }
+      .rating { grid-row: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <a class="brand" href="#"><span>Mandolin</span> Tabs</a>
+      <nav aria-label="Main navigation">
+        <a href="#library">Browse</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="account-panel">
+  <h2>Account</h2>
+  <form id="auth-form">
+    <input id="email" type="email" placeholder="Email" autocomplete="email" required>
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password" minlength="8" required>
+    <button class="button" type="submit">Log in</button>
+    <button class="button secondary" id="signup" type="button">Create account</button>
+    <button class="button secondary" id="logout" type="button" hidden>Log out</button>
+  </form>
+  <p id="account-status" class="note" aria-live="polite"></p>
+</section>
+
+<section class="account-panel" id="upload-panel" hidden>
+  <h2>Upload a tab</h2>
+  <form id="upload-form">
+    <input name="title" placeholder="Song title" maxlength="120" required>
+    <input name="artist" placeholder="Artist" maxlength="120" required>
+
+    <select name="tuning" required>
+      <option>G–D–A–E</option>
+      <option>Cross-tuning</option>
+    </select>
+
+    <select name="difficulty" required>
+      <option>Beginner</option>
+      <option>Intermediate</option>
+      <option>Advanced</option>
+    </select>
+
+    <select name="style" required>
+      <option>Bluegrass</option>
+      <option>Folk</option>
+      <option>Traditional</option>
+    </select>
+
+    <textarea name="tab_text" placeholder="Paste your tab notation here" rows="8" maxlength="12000" required></textarea>
+    <button class="button" type="submit">Submit tab</button>
+  </form>
+  <p id="upload-status" class="note" aria-live="polite"></p>
+</section>
+
+    <section class="hero">
+      <div class="eyebrow">A community library for mandolin</div>
+      <h1>Find your next tune.</h1>
+      <p>Browse mandolin tabs by song, artist, tuning, or difficulty. Start with standard G–D–A–E tuning.</p>
+
+      <div class="search-row">
+        <input id="search" type="search" placeholder="Search songs or artists…" aria-label="Search songs or artists">
+        <button class="button" id="clear">Clear filters</button>
+      </div>
+
+      <div class="filters" aria-label="Tab filters">
+        <select id="tuning" aria-label="Filter by tuning">
+          <option value="">All tunings</option>
+          <option>G–D–A–E</option>
+          <option>Cross-tuning</option>
+        </select>
+        <select id="difficulty" aria-label="Filter by difficulty">
+          <option value="">All levels</option>
+          <option>Beginner</option>
+          <option>Intermediate</option>
+          <option>Advanced</option>
+        </select>
+        <select id="style" aria-label="Filter by style">
+          <option value="">All styles</option>
+          <option>Bluegrass</option>
+          <option>Folk</option>
+          <option>Traditional</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="detail" class="detail" aria-live="polite"></section>
+
+    <section id="library">
+      <div class="section-heading">
+        <h2>Popular tabs</h2>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="tabs" id="tabs"></div>
+    </section>
+  </main>
+
+  <footer id="about">
+    A small demo library. Add original or properly licensed arrangements before publishing.
+  </footer>
+
+  <script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+  const SUPABASE_URL = "cbjppeevxkqpkuqsmror";
+  const SUPABASE_KEY = "sb_publishable_brUBc8AO0BgP4QnTkO6iTg_Pg7qcOV-";
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const $ = (selector) => document.querySelector(selector);
+  const list = $("#tabs");
+  const detail = $("#detail");
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  function showStatus(selector, message) {
+    $(selector).textContent = message;
+  }
+
+  async function loadTabs() {
+    list.innerHTML = `<p class="empty">Loading tabs…</p>`;
+
+    const { data, error } = await supabase
+      .from("tabs")
+      .select("id, title, artist, tuning, difficulty, style, tab_text, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      list.innerHTML = `<p class="empty">Could not load tabs: ${escapeHtml(error.message)}</p>`;
+      return;
+    }
+
+    window.mandolinTabs = data;
+    render();
+  }
+
+  function render() {
+    const query = $("#search").value.trim().toLowerCase();
+    const tuning = $("#tuning").value;
+    const difficulty = $("#difficulty").value;
+    const style = $("#style").value;
+    const tabs = window.mandolinTabs || [];
+
+    const results = tabs.filter(tab => {
+      const matchesText = `${tab.title} ${tab.artist}`.toLowerCase().includes(query);
+      return matchesText
+        && (!tuning || tab.tuning === tuning)
+        && (!difficulty || tab.difficulty === difficulty)
+        && (!style || tab.style === style);
+    });
+
+    $("#count").textContent = `${results.length} ${results.length === 1 ? "tab" : "tabs"}`;
+
+    list.innerHTML = results.length
+      ? results.map(tab => `
+          <button class="tab-card" type="button" data-id="${escapeHtml(tab.id)}">
+            <span>
+              <span class="song">${escapeHtml(tab.title)}</span><br>
+              <span class="artist">${escapeHtml(tab.artist)}</span>
+            </span>
+            <span class="meta">
+              <span class="tag">${escapeHtml(tab.style)}</span>
+              <span class="tag">${escapeHtml(tab.difficulty)}</span>
+              <span class="tag">${escapeHtml(tab.tuning)}</span>
+            </span>
+          </button>
+        `).join("")
+      : `<p class="empty">No tabs match those filters yet.</p>`;
+
+    list.querySelectorAll(".tab-card").forEach(card => {
+      card.addEventListener("click", () => openTab(card.dataset.id));
+    });
+  }
+
+  function openTab(id) {
+    const tab = (window.mandolinTabs || []).find(item => item.id === id);
+    if (!tab) return;
+
+    detail.innerHTML = `
+      <div class="detail-top">
+        <div>
+          <div class="eyebrow">${escapeHtml(tab.style)} · ${escapeHtml(tab.difficulty)}</div>
+          <h2>${escapeHtml(tab.title)}</h2>
+          <p class="artist">${escapeHtml(tab.artist)} · ${escapeHtml(tab.tuning)}</p>
+        </div>
+        <button class="close" type="button">Close</button>
+      </div>
+      <div class="tab-box"><pre>${escapeHtml(tab.tab_text)}</pre></div>
+    `;
+
+    detail.classList.add("active");
+    detail.querySelector(".close").addEventListener("click", () => {
+      detail.classList.remove("active");
+    });
+    detail.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function updateAccountUI() {
+    const { data: { user } } = await supabase.auth.getUser();
+    const signedIn = Boolean(user);
+
+    $("#upload-panel").hidden = !signedIn;
+    $("#logout").hidden = !signedIn;
+    $("#email").hidden = signedIn;
+    $("#password").hidden = signedIn;
+    $("#auth-form button[type='submit']").hidden = signedIn;
+    $("#signup").hidden = signedIn;
+
+    showStatus(
+      "#account-status",
+      signedIn ? `Signed in as ${user.email}` : "Log in or create an account to submit tabs."
+    );
+  }
+
+  $("#auth-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const email = $("#email").value.trim();
+    const password = $("#password").value;
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      showStatus("#account-status", error.message);
+      return;
+    }
+
+    await updateAccountUI();
+  });
+
+  $("#signup").addEventListener("click", async () => {
+    const email = $("#email").value.trim();
+    const password = $("#password").value;
+
+    if (!email || password.length < 8) {
+      showStatus("#account-status", "Enter an email and a password of at least 8 characters.");
+      return;
+    }
+
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) {
+      showStatus("#account-status", error.message);
+      return;
+    }
+
+    showStatus(
+      "#account-status",
+      data.session
+        ? "Account created and signed in."
+        : "Account created. Check your email to confirm it, then log in."
+    );
+    await updateAccountUI();
+  });
+
+  $("#logout").addEventListener("click", async () => {
+    const { error } = await supabase.auth.signOut();
+    showStatus("#account-status", error ? error.message : "You are signed out.");
+    await updateAccountUI();
+  });
+
+  $("#upload-form").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      showStatus("#upload-status", "Log in before submitting a tab.");
+      return;
+    }
+
+    const form = new FormData(event.currentTarget);
+    const tab = {
+      user_id: user.id,
+      title: String(form.get("title")).trim(),
+      artist: String(form.get("artist")).trim(),
+      tuning: form.get("tuning"),
+      difficulty: form.get("difficulty"),
+      style: form.get("style"),
+      tab_text: String(form.get("tab_text")).trim()
+    };
+
+    const { error } = await supabase.from("tabs").insert(tab);
+    if (error) {
+      showStatus("#upload-status", error.message);
+      return;
+    }
+
+    event.currentTarget.reset();
+    showStatus("#upload-status", "Tab submitted!");
+    await loadTabs();
+  });
+
+  ["search", "tuning", "difficulty", "style"].forEach(id => {
+    $("#" + id).addEventListener("input", render);
+    $("#" + id).addEventListener("change", render);
+  });
+
+  $("#clear").addEventListener("click", () => {
+    $("#search").value = "";
+    $("#tuning").value = "";
+    $("#difficulty").value = "";
+    $("#style").value = "";
+    render();
+  });
+
+  supabase.auth.onAuthStateChange(() => updateAccountUI());
+
+  await updateAccountUI();
+  await loadTabs();
+</script>
+
+</body>
+</html>
